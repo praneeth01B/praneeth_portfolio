@@ -60,6 +60,10 @@ function App() {
   const [theme, setTheme] = useState(initialTheme);
   usePageReveal(theme);
   const themeTransition = useRef<{ skipTransition: () => void } | null>(null);
+  const themeButton = useRef<HTMLButtonElement>(null);
+  const firstVisit = useRef(readPreference('portfolio-first-visit') !== 'seen');
+  const revealCompleted = useRef(false);
+  const reachedPageBottom = useRef(false);
   const [sound, setSound] = useState(false);
   const [bunnyName, setBunnyName] = useState(false);
   const bunnyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -155,6 +159,31 @@ function App() {
     document.documentElement.dataset.theme = theme;
     savePreference('portfolio-theme', theme);
   }, [theme]);
+  useEffect(() => {
+    savePreference('portfolio-first-visit', 'seen');
+  }, []);
+  useEffect(() => {
+    if (!firstVisit.current || revealCompleted.current) return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll <= 80) return;
+      if (y > 80 && y >= maxScroll - 48) reachedPageBottom.current = true;
+      if (!reachedPageBottom.current || y > 16) return;
+      revealCompleted.current = true;
+      if (theme === 'dark' && themeButton.current) changeTheme(themeButton.current);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [theme, sound]);
   useEffect(() => () => { if (bunnyTimer.current) clearTimeout(bunnyTimer.current); }, []);
   useEffect(() => {
     if (!sound) return;
@@ -248,7 +277,7 @@ function App() {
           <a href="#top" className="monogram" aria-label="Praneeth Tatipamula home"><SketchLogo/></a>
           <div className="flex items-center gap-2">
             <button className="icon-button" data-sound-toggle aria-label={sound ? 'Mute sound' : 'Enable sound'} aria-pressed={sound} title={sound ? 'Mute sound' : 'Enable sound'} onClick={() => { if (!sound) play('click', true); setSound(!sound); }}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
-            <button className="icon-button" aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} title="Switch theme" onClick={event => changeTheme(event.currentTarget)}>{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button>
+            <button ref={themeButton} className="icon-button" aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} title="Switch theme" onClick={event => changeTheme(event.currentTarget)}>{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button>
           </div>
         </div>
         <div className="hero-text">
