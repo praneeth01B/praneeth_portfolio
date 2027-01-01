@@ -230,7 +230,13 @@ function App() {
     { label: 'GitHub', href: github, icon: Github },
     { label: 'CV', href: cv, icon: Download },
   ];
-  return <div id="top" className="page" onMouseOver={hover} onClick={e => {
+  return <div id="top" className="page" onMouseOver={hover} onClickCapture={e => {
+    const control = (e.target as Element).closest('a,button,summary');
+    if (control && !control.hasAttribute('data-sound-toggle') && !sound) {
+      play('click', true);
+      setSound(true);
+    }
+  }} onClick={e => {
     if ((e.target as HTMLElement).closest('a,summary')) play('click');
   }}>
     <EdgeDecorations theme={theme}/>
@@ -241,7 +247,7 @@ function App() {
         <div className="toolbar flex items-center justify-between">
           <a href="#top" className="monogram" aria-label="Praneeth Tatipamula home"><SketchLogo/></a>
           <div className="flex items-center gap-2">
-            <button className="icon-button" aria-label={sound ? 'Mute sound' : 'Enable sound'} aria-pressed={sound} title={sound ? 'Mute sound' : 'Enable sound'} onClick={() => { if (!sound) play('click', true); setSound(!sound); }}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
+            <button className="icon-button" data-sound-toggle aria-label={sound ? 'Mute sound' : 'Enable sound'} aria-pressed={sound} title={sound ? 'Mute sound' : 'Enable sound'} onClick={() => { if (!sound) play('click', true); setSound(!sound); }}>{sound ? <Volume2 size={17}/> : <VolumeX size={17}/>}</button>
             <button className="icon-button" aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'} title="Switch theme" onClick={event => changeTheme(event.currentTarget)}>{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button>
           </div>
         </div>
