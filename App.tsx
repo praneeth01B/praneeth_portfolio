@@ -328,7 +328,7 @@ function App() {
           <button className="copy-email" onClick={() => { play('click'); void copyEmail(); }} aria-label="Copy email address">{copiedEmail ? 'Copied!' : 'Copy'}</button>
         </span>
       </section>
-      <footer className="footer"><span>Praneeth Tatipamula · Born 2006</span><a href="#top">Back to top <ArrowDown size={13} className="rotate-180"/></a></footer>
+      <footer className="footer"><span>Praneeth Tatipamula · Born 2006 · <time dateTime="2027-01">Updated Jan 2027</time></span><a href="#top">Back to top <ArrowDown size={13} className="rotate-180"/></a></footer>
     </main>
     {cvOpen && <dialog ref={cvDialog} className="cv-dialog" aria-labelledby="cv-title" onCancel={e => { e.preventDefault(); setCvOpen(false); }} onClick={e => { if (e.target === e.currentTarget) setCvOpen(false); }}>
       <div className="cv-dialog-head">
