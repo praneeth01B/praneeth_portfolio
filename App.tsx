@@ -52,9 +52,9 @@ function savePreference(key: string, value: string) {
   try { localStorage.setItem(key, value); } catch { /* Storage may be unavailable. */ }
 }
 function initialTheme(): 'light' | 'dark' {
-  const value = readPreference('portfolio-theme');
+  const value = readPreference('portfolio-theme-choice');
   if (value === 'light' || value === 'dark') return value;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return 'dark';
 }
 
 function App() {
@@ -125,9 +125,10 @@ function App() {
       }
     } catch { /* Audio is optional. */ }
   };
-  const changeTheme = (button: HTMLButtonElement) => {
+  const changeTheme = (button: HTMLButtonElement, remember = true) => {
     play('theme');
     const next = theme === 'light' ? 'dark' : 'light';
+    if (remember) savePreference('portfolio-theme-choice', next);
     const update = () => {
       document.documentElement.dataset.theme = next;
       flushSync(() => setTheme(next));
@@ -157,7 +158,6 @@ function App() {
   };
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    savePreference('portfolio-theme', theme);
   }, [theme]);
   useEffect(() => {
     if (revealPhase.current === 'done') return;
@@ -169,7 +169,7 @@ function App() {
       revealPhase.current = advanceReturnReveal(revealPhase.current, y, maxScroll);
       if (revealPhase.current !== 'done') return;
       savePreference('portfolio-return-reveal', 'done');
-      if (theme === 'dark' && themeButton.current) changeTheme(themeButton.current);
+      if (theme === 'dark' && themeButton.current) changeTheme(themeButton.current, false);
       else setReturnGlow(true);
     };
     const onScroll = () => {
