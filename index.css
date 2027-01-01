@@ -36,6 +36,23 @@ a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .page { min-height: 100vh; position: relative; isolation: isolate; }
 .page > main { position: relative; z-index: 1; }
+.return-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse at top right, #fff8deaa, #e8f6ff55 42%, transparent 72%);
+  transform-origin: top right;
+  animation: return-glow .9s ease-out both;
+}
+@keyframes return-glow {
+  0% { opacity: 0; transform: scale(.15); }
+  30% { opacity: .8; }
+  100% { opacity: 0; transform: scale(2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .return-glow { display: none; }
+}
 .edge-decor { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
 .edge-night { display: none; position: absolute; }
 @media (min-width: 1000px) {

@@ -9,6 +9,7 @@ import { Thoughts } from './Thoughts';
 import { LineReveal } from './LineReveal';
 import { usePageReveal } from './usePageReveal';
 import { EdgeDecorations } from './EdgeDecorations';
+import { advanceReturnReveal } from './themeReveal.mjs';
 
 const email = 'Praneethtatipamula01@gmail.com';
 const github = 'https://github.com/praneeth01B';
@@ -61,9 +62,8 @@ function App() {
   usePageReveal(theme);
   const themeTransition = useRef<{ skipTransition: () => void } | null>(null);
   const themeButton = useRef<HTMLButtonElement>(null);
-  const firstVisit = useRef(readPreference('portfolio-first-visit') !== 'seen');
-  const revealCompleted = useRef(false);
-  const reachedPageBottom = useRef(false);
+  const [returnGlow, setReturnGlow] = useState(false);
+  const revealPhase = useRef(readPreference('portfolio-return-reveal') === 'done' ? 'done' : 'seeking');
   const [sound, setSound] = useState(false);
   const [bunnyName, setBunnyName] = useState(false);
   const bunnyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -160,30 +160,33 @@ function App() {
     savePreference('portfolio-theme', theme);
   }, [theme]);
   useEffect(() => {
-    savePreference('portfolio-first-visit', 'seen');
-  }, []);
-  useEffect(() => {
-    if (!firstVisit.current || revealCompleted.current) return;
+    if (revealPhase.current === 'done') return;
     let frame = 0;
     const check = () => {
       frame = 0;
       const y = window.scrollY;
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll <= 80) return;
-      if (y > 80 && y >= maxScroll - 48) reachedPageBottom.current = true;
-      if (!reachedPageBottom.current || y > 16) return;
-      revealCompleted.current = true;
+      revealPhase.current = advanceReturnReveal(revealPhase.current, y, maxScroll);
+      if (revealPhase.current !== 'done') return;
+      savePreference('portfolio-return-reveal', 'done');
       if (theme === 'dark' && themeButton.current) changeTheme(themeButton.current);
+      else setReturnGlow(true);
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(check);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    check();
     return () => {
       window.removeEventListener('scroll', onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [theme, sound]);
+  useEffect(() => {
+    if (!returnGlow) return;
+    const timer = window.setTimeout(() => setReturnGlow(false), 900);
+    return () => window.clearTimeout(timer);
+  }, [returnGlow]);
   useEffect(() => () => { if (bunnyTimer.current) clearTimeout(bunnyTimer.current); }, []);
   useEffect(() => {
     if (!sound) return;
@@ -268,6 +271,7 @@ function App() {
   }} onClick={e => {
     if ((e.target as HTMLElement).closest('a,summary')) play('click');
   }}>
+    {returnGlow && <div className="return-glow" aria-hidden="true"/>}
     <EdgeDecorations theme={theme}/>
     {theme === 'dark' && <Starfall/>}
     {theme === 'light' && <DreamSky/>}
@@ -363,7 +367,7 @@ function App() {
           <button className="copy-email" onClick={() => { play('click'); void copyEmail(); }} aria-label="Copy email address">{copiedEmail ? 'Copied!' : 'Copy'}</button>
         </span>
       </section>
-      <footer className="footer"><span>Praneeth Tatipamula · Born 2006 · <time dateTime="2027-01">Updated Jan 2027</time></span><a href="#top">Back to top <ArrowDown size={13} className="rotate-180"/></a></footer>
+      <footer className="footer"><span>Praneeth Tatipamula · Born 2006 · <time dateTime="2027-01">Updated Jan 2027</time></span><a href="#top" onClick={() => { if (window.scrollY > 80 && revealPhase.current !== 'done') revealPhase.current = 'at-bottom'; }}>Back to top <ArrowDown size={13} className="rotate-180"/></a></footer>
     </main>
     {cvOpen && <dialog ref={cvDialog} className="cv-dialog" aria-labelledby="cv-title" onCancel={e => { e.preventDefault(); setCvOpen(false); }} onClick={e => { if (e.target === e.currentTarget) setCvOpen(false); }}>
       <div className="cv-dialog-head">
